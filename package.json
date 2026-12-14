@@ -1,0 +1,21 @@
+{
+  "name": "reqres-api-automation-scalable-framework-demo",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Scalable API automation framework for ReqRes using Playwright and TypeScript",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "playwright test",
+    "test:users": "playwright test tests/users",
+    "report": "playwright show-report"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "exceljs": "^4.4.0",
+    "typescript": "5.9"
+  }
+}
