@@ -11,7 +11,7 @@ export default defineConfig({
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
   ],
   use: {
-    baseURL: process.env.BASE_URL ?? 'https://reqres.in',
+    baseURL: process.env.BASE_URL ?? 'http://127.0.0.1:3000',
     extraHTTPHeaders: {
       Accept: 'application/json',
     },
@@ -23,4 +23,10 @@ export default defineConfig({
       name: 'api',
     },
   ],
+  webServer: {
+    command: 'node node_modules/tsx/dist/cli.mjs server/index.ts',
+    url: 'http://127.0.0.1:3000/health',
+    reuseExistingServer: !process.env.CI,
+    timeout: 30_000,
+  },
 });

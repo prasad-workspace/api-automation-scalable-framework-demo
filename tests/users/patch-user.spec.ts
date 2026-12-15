@@ -1,4 +1,6 @@
+import { randomUUID } from 'node:crypto';
 import { expect, test } from '@playwright/test';
+import { expectStatus, expectTimestamp, expectUserProfile } from '../../src/assertions/common.assertions.js';
 import { UsersClient } from '../../src/clients/users.client.js';
 import { readExcel } from '../../src/data/read-excel.js';
 import { workbook } from '../../src/data/users-workbook.js';
@@ -6,29 +8,24 @@ import { workbook } from '../../src/data/users-workbook.js';
 for (const row of readExcel(workbook, 'Patch User')) {
   test(`[${row.test_ids}] ${row.test_name}`, async ({ request }) => {
     const users = new UsersClient(request);
-    const payload = { name: row.name, job: row.job };
-    const response = await users.patchUser(row.user_id, payload);
+    const seed = await users.createUser({
+      name: 'Patch Setup User',
+      email: `setup-${randomUUID()}@example.test`,
+    });
+    expect(seed.status()).toBe(201);
+    const { data: user } = await seed.json();
+    const email = `patched-${randomUUID()}@example.test`;
+    const requestBody = String(row.request_body).replaceAll('<email>', email);
+    const response = await users.patchUser(user.id, JSON.parse(requestBody));
 
-    expect(response.status()).toBe(row.expected_status_code);
-    if (row.expected_response_body === 'EMPTY') {
-      expect(await response.body()).toHaveLength(0);
-      return;
-    }
-
+    expectStatus(response, row.expected_status_code);
     const body = await response.json();
-    const expected = JSON.parse(row.expected_response_body);
+    const expected = JSON.parse(String(row.expected_response_body).replaceAll('<email>', email));
+    expect(body).toMatchObject(expected);
     if (response.ok()) {
-      // Compare only the echoed request fields, including intentional omissions.
-      const echoed = { name: body.name, job: body.job };
-      expect(echoed).toEqual(expected);
-    } else if (Object.keys(expected).length === 0) {
-      expect(body).toStrictEqual({});
-    } else {
-      expect(body).toMatchObject(expected);
+      expectUserProfile(body.data);
+      expect(body.data.id).toBe(user.id);
+      expectTimestamp(body.data.updatedAt);
     }
-    if (!response.ok()) return;
-
-    expect(body.updatedAt).toMatch(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/);
-    expect(Date.parse(body.updatedAt)).not.toBeNaN();
   });
 }
