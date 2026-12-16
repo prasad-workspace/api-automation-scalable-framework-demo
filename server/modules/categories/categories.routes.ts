@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { CategoriesStore } from './categories.store.js';
+import { CategoriesStore } from './categories.store';
 
 export function createCategoriesRouter(store: CategoriesStore) {
   const router = Router();

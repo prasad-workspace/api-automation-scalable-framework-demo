@@ -1,5 +1,5 @@
 import { Router } from 'express';
-import { OrdersStore } from './orders.store.js';
+import { OrdersStore } from './orders.store';
 
 export function createOrdersRouter(store: OrdersStore) {
   const router = Router();

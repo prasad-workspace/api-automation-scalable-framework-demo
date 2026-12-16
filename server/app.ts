@@ -1,15 +1,15 @@
 import express, { type ErrorRequestHandler } from 'express';
-import { ApiError } from './errors/api-error.js';
-import { createUsersRouter } from './modules/users/users.routes.js';
-import { UsersStore } from './modules/users/users.store.js';
-import { CategoriesStore } from './modules/categories/categories.store.js';
-import { createCategoriesRouter } from './modules/categories/categories.routes.js';
-import { ProductsStore } from './modules/products/products.store.js';
-import { createProductsRouter } from './modules/products/products.routes.js';
-import { CartsStore } from './modules/carts/carts.store.js';
-import { createCartsRouter } from './modules/carts/carts.routes.js';
-import { OrdersStore } from './modules/orders/orders.store.js';
-import { createOrdersRouter } from './modules/orders/orders.routes.js';
+import { ApiError } from './errors/api-error';
+import { createUsersRouter } from './modules/users/users.routes';
+import { UsersStore } from './modules/users/users.store';
+import { CategoriesStore } from './modules/categories/categories.store';
+import { createCategoriesRouter } from './modules/categories/categories.routes';
+import { ProductsStore } from './modules/products/products.store';
+import { createProductsRouter } from './modules/products/products.routes';
+import { CartsStore } from './modules/carts/carts.store';
+import { createCartsRouter } from './modules/carts/carts.routes';
+import { OrdersStore } from './modules/orders/orders.store';
+import { createOrdersRouter } from './modules/orders/orders.routes';
 
 export function createApp() {
   const app = express();

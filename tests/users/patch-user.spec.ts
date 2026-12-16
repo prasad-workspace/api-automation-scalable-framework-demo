@@ -1,31 +1,46 @@
 import { randomUUID } from 'node:crypto';
-import { expect, test } from '@playwright/test';
-import { expectStatus, expectTimestamp, expectUserProfile } from '../../src/assertions/common.assertions.js';
-import { UsersClient } from '../../src/clients/users.client.js';
-import { readExcel } from '../../src/data/read-excel.js';
-import { workbook } from '../../src/data/users-workbook.js';
+import { expect, test } from '../../src/fixtures/client.fixture';
+import { expectJsonContentType, expectStatus, expectTimestamp } from '../../src/assertions/common.assertions';
+import { readExcel } from '../../src/data/read-excel';
+import { workbook } from '../../src/data/users-workbook';
 
 for (const row of readExcel(workbook, 'Patch User')) {
-  test(`[${row.test_ids}] ${row.test_name}`, async ({ request }) => {
-    const users = new UsersClient(request);
-    const seed = await users.createUser({
-      name: 'Patch Setup User',
-      email: `setup-${randomUUID()}@example.test`,
-    });
-    expect(seed.status()).toBe(201);
-    const { data: user } = await seed.json();
-    const email = `patched-${randomUUID()}@example.test`;
-    const requestBody = String(row.request_body).replaceAll('<email>', email);
-    const response = await users.patchUser(user.id, JSON.parse(requestBody));
+  test.describe(row.test_ids, () => {
+    let user: any;
+    let email: string;
+    let requestBody: string;
 
-    expectStatus(response, row.expected_status_code);
-    const body = await response.json();
-    const expected = JSON.parse(String(row.expected_response_body).replaceAll('<email>', email));
-    expect(body).toMatchObject(expected);
-    if (response.ok()) {
-      expectUserProfile(body.data);
-      expect(body.data.id).toBe(user.id);
-      expectTimestamp(body.data.updatedAt);
-    }
+    test.beforeEach(async ({ client }) => {
+      const seed = await client.userClient.createUser({
+        name: 'Patch Setup User',
+        email: `setup-${randomUUID()}@example.test`,
+      });
+      expect(seed.status()).toBe(201);
+      user = (await seed.json()).data;
+      email = `patched-${randomUUID()}@example.test`;
+      requestBody = String(row.request_body).replaceAll('<email>', email);
+    });
+
+    test(row.test_name, async ({ client }) => {
+      const response = await client.userClient.patchUser(user.id, JSON.parse(requestBody));
+      expectStatus(response, row.expected_status_code);
+      expectJsonContentType(response);
+
+      const body: any = await response.json();
+      const responseBody = JSON.parse(String(row.expected_response_body).replaceAll('<email>', email));
+
+      if (response.status() === 200) {
+        expect(body).toEqual({
+          data: {
+            ...user,
+            ...responseBody.data,
+            updatedAt: expect.any(String),
+          },
+        });
+        expectTimestamp(body.data.updatedAt);
+      } else {
+        expect(body).toEqual(responseBody);
+      }
+    });
   });
 }

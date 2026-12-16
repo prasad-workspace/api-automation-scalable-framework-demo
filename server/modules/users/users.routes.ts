@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { ApiError } from '../../errors/api-error.js';
-import { UsersStore } from './users.store.js';
+import { ApiError } from '../../errors/api-error';
+import { UsersStore } from './users.store';
 
 export function createUsersRouter(store = new UsersStore()) {
   const router = Router();

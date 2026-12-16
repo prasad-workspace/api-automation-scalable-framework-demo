@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { ApiError } from '../../errors/api-error.js';
+import { ApiError } from '../../errors/api-error';
 
 export interface Category {
   id: string;

@@ -1,5 +1,5 @@
 import type { APIRequestContext } from '@playwright/test';
-import type { UserId, UserListQuery, UserPayload } from '../types/user.js';
+import type { UserId, UserListQuery, UserPayload } from '../types/user';
 
 const usersPath = '/api/users';
 const userPath = (id: UserId) => `${usersPath}/${encodeURIComponent(id)}`;

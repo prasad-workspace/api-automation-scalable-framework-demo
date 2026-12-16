@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { ApiError } from '../../errors/api-error.js';
-import type { CartsStore } from '../carts/carts.store.js';
-import type { ProductsStore } from '../products/products.store.js';
+import { ApiError } from '../../errors/api-error';
+import type { CartsStore } from '../carts/carts.store';
+import type { ProductsStore } from '../products/products.store';
 
 export type OrderStatus = 'pending' | 'confirmed' | 'cancelled';
 export interface OrderLine {

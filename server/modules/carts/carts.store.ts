@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
-import { ApiError } from '../../errors/api-error.js';
-import type { UsersStore } from '../users/users.store.js';
-import type { ProductsStore } from '../products/products.store.js';
+import { ApiError } from '../../errors/api-error';
+import type { UsersStore } from '../users/users.store';
+import type { ProductsStore } from '../products/products.store';
 
 export interface CartItem { productId: string; quantity: number; }
 export interface Cart {

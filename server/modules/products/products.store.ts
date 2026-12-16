@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { ApiError } from '../../errors/api-error.js';
-import type { CategoriesStore } from '../categories/categories.store.js';
+import { ApiError } from '../../errors/api-error';
+import type { CategoriesStore } from '../categories/categories.store';
 
 export interface Product {
   id: string;

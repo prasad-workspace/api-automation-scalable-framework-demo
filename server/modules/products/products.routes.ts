@@ -1,6 +1,6 @@
 import { Router } from 'express';
-import { ApiError } from '../../errors/api-error.js';
-import { ProductsStore } from './products.store.js';
+import { ApiError } from '../../errors/api-error';
+import { ProductsStore } from './products.store';
 
 export function createProductsRouter(store: ProductsStore) {
   const router = Router();
