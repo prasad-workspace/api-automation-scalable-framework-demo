@@ -1,15 +1,27 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '../../src/fixtures/client.fixture';
 import { expectJsonContentType, expectStatus, expectTimestamp } from '../../src/assertions/common.assertions';
-import { readExcel } from '../../src/data/read-excel';
-import { workbook } from '../../src/data/users-workbook';
+import { testDataMapping } from '../../src/data/test-data-mapping';
+import { loginAndSetAuthHeader } from '../../src/utils/authentication-setup';
+import { readExcelFile } from '../../src/utils/excel-reader';
+import { parseTestTags } from '../../src/utils/test-tags';
 
-for (const row of readExcel(workbook, 'Create User')) {
+const { fileName, sheetName } = testDataMapping.users.create;
+const testCases = await readExcelFile(fileName, sheetName);
+
+for (const row of testCases) {
   test.describe(row.test_ids, () => {
     let email: string;
     let requestBody: string;
 
     test.beforeEach(async ({ client }) => {
+      client.setHeaders({});
+      if (String(row.setup ?? '').includes('login')) {
+        await loginAndSetAuthHeader(client);
+      }
+      if (row.headers && typeof row.headers === 'object' && !Array.isArray(row.headers)) {
+        client.setHeaders({ ...client.getHeaders(), ...(row.headers as Record<string, string>) });
+      }
       email = `user-${randomUUID()}@example.test`;
       requestBody = String(row.request_body).replaceAll('<email>', email);
       requestBody = requestBody.replaceAll('<long_name>', 'A'.repeat(81));
@@ -21,7 +33,7 @@ for (const row of readExcel(workbook, 'Create User')) {
       }
     });
 
-    test(row.test_name, async ({ client }) => {
+    test(row.test_name, { tag: parseTestTags(row.test_tags) }, async ({ client }) => {
       const response = await client.userClient.createUser(JSON.parse(requestBody));
       expectStatus(response, row.expected_status_code);
       expectJsonContentType(response);

@@ -1,15 +1,27 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '../../src/fixtures/client.fixture';
 import { expectJsonContentType, expectStatus } from '../../src/assertions/common.assertions';
-import { readExcel } from '../../src/data/read-excel';
-import { workbook } from '../../src/data/users-workbook';
+import { testDataMapping } from '../../src/data/test-data-mapping';
+import { loginAndSetAuthHeader } from '../../src/utils/authentication-setup';
+import { readExcelFile } from '../../src/utils/excel-reader';
+import { parseTestTags } from '../../src/utils/test-tags';
 
-for (const row of readExcel(workbook, 'Get User')) {
+const { fileName, sheetName } = testDataMapping.users.get;
+const testCases = await readExcelFile(fileName, sheetName);
+
+for (const row of testCases) {
   test.describe(row.test_ids, () => {
     let userId: string;
     let createdUser: any;
 
     test.beforeEach(async ({ client }) => {
+      client.setHeaders({});
+      if (String(row.setup ?? '').includes('login')) {
+        await loginAndSetAuthHeader(client);
+      }
+      if (row.headers && typeof row.headers === 'object' && !Array.isArray(row.headers)) {
+        client.setHeaders({ ...client.getHeaders(), ...(row.headers as Record<string, string>) });
+      }
       userId = String(row.user_id);
       createdUser = undefined;
 
@@ -25,7 +37,7 @@ for (const row of readExcel(workbook, 'Get User')) {
       }
     });
 
-    test(row.test_name, async ({ client }) => {
+    test(row.test_name, { tag: parseTestTags(row.test_tags) }, async ({ client }) => {
       const response = await client.userClient.getUser(userId);
       expectStatus(response, row.expected_status_code);
       expectJsonContentType(response);

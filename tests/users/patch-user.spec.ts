@@ -1,16 +1,28 @@
 import { randomUUID } from 'node:crypto';
 import { expect, test } from '../../src/fixtures/client.fixture';
 import { expectJsonContentType, expectStatus, expectTimestamp } from '../../src/assertions/common.assertions';
-import { readExcel } from '../../src/data/read-excel';
-import { workbook } from '../../src/data/users-workbook';
+import { testDataMapping } from '../../src/data/test-data-mapping';
+import { loginAndSetAuthHeader } from '../../src/utils/authentication-setup';
+import { readExcelFile } from '../../src/utils/excel-reader';
+import { parseTestTags } from '../../src/utils/test-tags';
 
-for (const row of readExcel(workbook, 'Patch User')) {
+const { fileName, sheetName } = testDataMapping.users.patch;
+const testCases = await readExcelFile(fileName, sheetName);
+
+for (const row of testCases) {
   test.describe(row.test_ids, () => {
     let user: any;
     let email: string;
     let requestBody: string;
 
     test.beforeEach(async ({ client }) => {
+      client.setHeaders({});
+      if (String(row.setup ?? '').includes('login')) {
+        await loginAndSetAuthHeader(client);
+      }
+      if (row.headers && typeof row.headers === 'object' && !Array.isArray(row.headers)) {
+        client.setHeaders({ ...client.getHeaders(), ...(row.headers as Record<string, string>) });
+      }
       const seed = await client.userClient.createUser({
         name: 'Patch Setup User',
         email: `setup-${randomUUID()}@example.test`,
@@ -21,7 +33,7 @@ for (const row of readExcel(workbook, 'Patch User')) {
       requestBody = String(row.request_body).replaceAll('<email>', email);
     });
 
-    test(row.test_name, async ({ client }) => {
+    test(row.test_name, { tag: parseTestTags(row.test_tags) }, async ({ client }) => {
       const response = await client.userClient.patchUser(user.id, JSON.parse(requestBody));
       expectStatus(response, row.expected_status_code);
       expectJsonContentType(response);

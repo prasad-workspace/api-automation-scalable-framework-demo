@@ -1,5 +1,7 @@
 import express, { type ErrorRequestHandler } from 'express';
 import { ApiError } from './errors/api-error';
+import { requireMockBearerToken } from './auth/auth.middleware';
+import { createAuthRouter } from './auth/auth.routes';
 import { createUsersRouter } from './modules/users/users.routes';
 import { UsersStore } from './modules/users/users.store';
 import { CategoriesStore } from './modules/categories/categories.store';
@@ -24,6 +26,7 @@ export function createApp() {
 
   app.get('/health', (_request, response) => response.json({ status: 'ok' }));
 
+  app.use('/api', requireMockBearerToken);
   app.use('/api', (request, response, next) => {
     if (['POST', 'PUT', 'PATCH'].includes(request.method) && !request.is('application/json')) {
       response.status(415).json({
@@ -35,6 +38,7 @@ export function createApp() {
   });
   app.use(express.json({ limit: '16kb' }));
 
+  app.use('/api/auth', createAuthRouter());
   app.use('/api/users', createUsersRouter(users));
   app.use('/api/categories', createCategoriesRouter(categories));
   app.use('/api/products', createProductsRouter(products));
