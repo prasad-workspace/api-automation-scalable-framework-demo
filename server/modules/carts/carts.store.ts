@@ -73,6 +73,12 @@ export class CartsStore {
       if (!item || typeof item !== 'object' || Array.isArray(item) || typeof item.productId !== 'string' || !item.productId) {
         throw new ApiError(400, 'VALIDATION_ERROR', 'Cart item is invalid.', { [`items.${index}.productId`]: 'must be a product ID' });
       }
+      const unsupportedField = Object.keys(item).find(key => !['productId', 'quantity'].includes(key));
+      if (unsupportedField) {
+        throw new ApiError(400, 'VALIDATION_ERROR', 'Cart item is invalid.', {
+          [`items.${index}.${unsupportedField}`]: 'is not allowed',
+        });
+      }
       if (!Number.isInteger(item.quantity) || (item.quantity as number) <= 0) {
         throw new ApiError(400, 'VALIDATION_ERROR', 'Cart item is invalid.', { [`items.${index}.quantity`]: 'must be a positive integer' });
       }

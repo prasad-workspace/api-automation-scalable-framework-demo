@@ -1,10 +1,10 @@
-# Scalable API Automation Framework Design
+# Scalable API Automation Framework Design Demo
 
 ## Overview
 
 This project is a TypeScript API automation framework built with Playwright. It keeps operation-specific test scenarios in Excel, sends requests through reusable API clients, performs assertions in the test specs, and records request/response exchanges in Allure.
 
-The current Playwright specs cover the user operations: create, list, get, update, patch, and delete. Client classes are also available for authentication, categories, products, carts, and orders so additional operation suites can follow the same pattern.
+The Playwright suite covers create, list, get, update, patch, and delete operations for users, categories, products, carts, and orders. Authentication is exercised as part of each protected operation's test data, keeping authorization scenarios with the endpoint they protect.
 
 ## Architecture
 
@@ -58,7 +58,7 @@ sequenceDiagram
   Runner->>Fixture: Resolve client fixture for this test
   Fixture->>Manager: Create manager with test context
   Spec->>Spec: beforeEach prepares setup and headers
-  Spec->>Manager: Access userClient getter
+  Spec->>Manager: Access the module client getter
   Manager->>Domain: Resolve or reuse client instance
   Spec->>Domain: Call operation method with body/options
   Domain->>Base: Use inherited HTTP method
@@ -85,7 +85,7 @@ sequenceDiagram
 ```mermaid
 flowchart TB
   subgraph tests["tests/"]
-    userSpecs["users/<operation>.spec.ts<br/>One spec per operation"]
+    moduleSpecs["users, categories, products,<br/>carts, orders/<operation>.spec.ts"]
   end
 
   subgraph support["src/"]
@@ -98,21 +98,21 @@ flowchart TB
     types["types/<br/>shared API types"]
   end
 
-  workbook["test-data/<br/>users.xlsx"]
+  workbooks["test-data/<br/>one workbook per module"]
   shared["shared/<br/>shared test types and constants"]
   allure["Allure results"]
 
-  userSpecs --> fixture
-  userSpecs --> assertions
-  userSpecs --> data
-  userSpecs --> utils
-  workbook --> utils
+  moduleSpecs --> fixture
+  moduleSpecs --> assertions
+  moduleSpecs --> data
+  moduleSpecs --> utils
+  workbooks --> utils
   fixture --> manager
   manager --> clients
   clients --> utils
   clients --> types
   utils --> allure
-  userSpecs --> shared
+  moduleSpecs --> shared
 ```
 
 | Area | Responsibility |
@@ -126,7 +126,7 @@ flowchart TB
 
 ## Test data for API testing
 
-`test-data/users.xlsx` has a worksheet for each user operation. `src/data/test-data-mapping.ts` maps each spec to its workbook and sheet; the shared `readExcelFile(fileName, sheetName)` utility converts rows into JSON objects for the specs.
+Each module has a workbook under `test-data/` with a worksheet for each operation. For example, `users.xlsx`, `categories.xlsx`, `products.xlsx`, `carts.xlsx`, and `orders.xlsx` each contain create, list, get, update, patch, and delete sheets. `src/data/test-data-mapping.ts` maps each spec to its workbook and sheet; the shared `readExcelFile(fileName, sheetName)` utility converts rows into JSON objects for the specs.
 
 Common columns keep the cases traceable and executable:
 
@@ -134,7 +134,7 @@ Common columns keep the cases traceable and executable:
 |---|---|
 | `test_ids`, `test_tags`, `test_name` | Identify, categorize, and name the case. The test ID is also added to Allure as metadata. |
 | `setup`, `headers` | Request prerequisites and per-case custom headers, including authentication variations. |
-| Operation inputs | `request_body` for create/update/patch, `user_id` for get/delete, or list filters and pagination values. |
+| Operation inputs | Request body for create/update/patch, entity IDs for get/delete, or list filters and pagination values. |
 | `expected_status_code`, `expected_response_body` | Expected HTTP result and exact response body for the case. |
 
 This format supports success, validation, boundary, and authentication scenarios without duplicating test logic. Setup dependencies are handled in `beforeEach`; each test spec makes the request and keeps its assertions next to the behavior being checked. Stable response content is compared with `toEqual`; generated identifiers and timestamps are checked with Playwright matchers and the shared timestamp assertion.

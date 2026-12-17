@@ -17,7 +17,9 @@ Orders are created from a non-empty cart. The API calculates the total and reser
 | PATCH | /api/orders/:id | 200 after setting status |
 | DELETE | /api/orders/:id | 204 for a pending order |
 
-An empty or missing cart returns 400 EMPTY_CART. Insufficient stock returns 409 INSUFFICIENT_STOCK. Invalid transitions return 409 INVALID_ORDER_TRANSITION. Only pending orders can be deleted, otherwise 409 ORDER_NOT_CANCELLABLE. Missing carts and orders return 404.
+An empty cart returns 400 EMPTY_CART. A cart that does not exist returns 404 CART_NOT_FOUND. The public Cart API currently requires non-empty items and has no operation that clears all items, so the empty-cart response is not reachable through the public API and is intentionally excluded from end-to-end automation. This is a testability gap until the public Cart API can produce an empty cart.
+
+Insufficient stock returns 409 INSUFFICIENT_STOCK. Invalid transitions return 409 INVALID_ORDER_TRANSITION. Only pending orders can be deleted; deleting a confirmed or cancelled order returns 409 ORDER_NOT_CANCELLABLE. Missing orders return 404 ORDER_NOT_FOUND.
 
 Collection routes accept `page` and `limit`. `page` defaults to 1; `limit` defaults to 5 and accepts
 values from 5 through 7. Responses include `pagination: { page, limit, total, totalPages }`; the
