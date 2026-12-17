@@ -1,33 +1,34 @@
-import type { APIRequestContext } from '@playwright/test';
-import type { RequestHeaders } from '../../shared/mock-auth';
+import { BaseClient, type ApiRequestOptions, type BaseClientConfig } from './base.client';
 
 const categoriesPath = '/api/categories';
 const categoryPath = (id: string) => `${categoriesPath}/${encodeURIComponent(id)}`;
 
-export class CategoriesClient {
-  constructor(private readonly request: APIRequestContext, private readonly getHeaders: () => RequestHeaders) {}
-
-  listCategories() {
-    return this.request.get(categoriesPath, { headers: this.getHeaders() });
+export class CategoriesClient extends BaseClient {
+  constructor(config: BaseClientConfig) {
+    super(config);
   }
 
-  getCategory(id: string) {
-    return this.request.get(categoryPath(id), { headers: this.getHeaders() });
+  listCategories(options: ApiRequestOptions = {}) {
+    return this.get(categoriesPath, options);
   }
 
-  createCategory(data: unknown) {
-    return this.request.post(categoriesPath, { data, headers: this.getHeaders() });
+  getCategory(id: string, options: ApiRequestOptions = {}) {
+    return this.get(categoryPath(id), options);
   }
 
-  updateCategory(id: string, data: unknown) {
-    return this.request.put(categoryPath(id), { data, headers: this.getHeaders() });
+  createCategory(data: unknown, options: ApiRequestOptions = {}) {
+    return this.post(categoriesPath, data, options);
   }
 
-  patchCategory(id: string, data: unknown) {
-    return this.request.patch(categoryPath(id), { data, headers: this.getHeaders() });
+  updateCategory(id: string, data: unknown, options: ApiRequestOptions = {}) {
+    return this.put(categoryPath(id), data, options);
   }
 
-  deleteCategory(id: string) {
-    return this.request.delete(categoryPath(id), { headers: this.getHeaders() });
+  patchCategory(id: string, data: unknown, options: ApiRequestOptions = {}) {
+    return this.patch(categoryPath(id), data, options);
+  }
+
+  deleteCategory(id: string, options: ApiRequestOptions = {}) {
+    return this.delete(categoryPath(id), options);
   }
 }

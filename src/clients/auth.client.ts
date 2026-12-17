@@ -1,15 +1,13 @@
-import type { APIRequestContext } from '@playwright/test';
-import type { RequestHeaders } from '../../shared/mock-auth';
+import { BaseClient, type ApiRequestOptions, type BaseClientConfig } from './base.client';
 
 export type LoginPayload = { email: string; password: string };
 
-export class AuthClient {
-  constructor(
-    private readonly request: APIRequestContext,
-    private readonly getHeaders: () => RequestHeaders,
-  ) {}
+export class AuthClient extends BaseClient {
+  constructor(config: BaseClientConfig) {
+    super(config);
+  }
 
-  login(data: LoginPayload) {
-    return this.request.post('/api/auth/login', { data, headers: this.getHeaders() });
+  login(data: LoginPayload, options: ApiRequestOptions = {}) {
+    return this.post('/api/auth/login', data, options);
   }
 }

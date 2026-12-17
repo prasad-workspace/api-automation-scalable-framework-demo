@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { ApiError } from '../../errors/api-error';
+import { paginate, readPagination } from '../../utils/pagination';
 import { UsersStore } from './users.store';
 
 export function createUsersRouter(store = new UsersStore()) {
@@ -12,7 +13,7 @@ export function createUsersRouter(store = new UsersStore()) {
         role: 'must be either "user" or "admin"',
       });
     }
-    response.json({ data: store.list(role as string | undefined) });
+    response.json(paginate(store.list(role as string | undefined), readPagination(request.query)));
   });
 
   router.get('/:id', (request, response) => {

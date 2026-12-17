@@ -21,7 +21,7 @@ are invalid for name and email. Email comparison is case-insensitive.
 
 | Method and path | Rule | Success |
 |---|---|---|
-| GET /api/users | List users, optionally filter by role | 200 with `{ data: User[] }` |
+| GET /api/users | List users, optionally filter by role and page | 200 with `{ data: User[], pagination }` |
 | GET /api/users/:id | Fetch one user | 200 with `{ data: User }` |
 | POST /api/users | Create a user using required name and email, with optional role | 201 with `{ data: User }` |
 | PUT /api/users/:id | Replace name, email and role. All three fields are required | 200 with `{ data: User }` |
@@ -41,6 +41,11 @@ field by name. Messages are stable enough to assert in tests.
 | Email already belongs to another user | 409 | `EMAIL_ALREADY_EXISTS` |
 | Request body is not JSON | 415 | `UNSUPPORTED_MEDIA_TYPE` |
 | Unexpected server error | 500 | `INTERNAL_ERROR` |
+
+Collection routes accept `page` and `limit` query parameters. `page` defaults to 1; `limit` defaults
+to 5 and accepts values from 5 through 7. Responses include `pagination: { page, limit, total,
+totalPages }`. Filtering is applied before pagination, and the final page may contain fewer items.
+Invalid pagination values return 400 `VALIDATION_ERROR`.
 
 The API uses an in-memory store for a self-contained test target. Records persist until the server
 process stops. API tests should create records per test and delete them when their scenario needs

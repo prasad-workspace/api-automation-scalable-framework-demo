@@ -17,7 +17,7 @@ Unknown fields, duplicate product lines and invalid values are rejected. Replaci
 
 | Method | Path | Success |
 |---|---|---|
-| GET | /api/carts | 200 with { data: Cart[] } |
+| GET | /api/carts | 200 with { data: Cart[], pagination } |
 | GET | /api/carts/:id | 200 with { data: Cart } |
 | POST | /api/carts | 201 with created cart |
 | PUT | /api/carts/:id | 200 with full replacement |
@@ -25,3 +25,7 @@ Unknown fields, duplicate product lines and invalid values are rejected. Replaci
 | DELETE | /api/carts/:id | 204 with empty body |
 
 Invalid cart data returns 400 VALIDATION_ERROR. Missing users return USER_NOT_FOUND. Missing products return PRODUCT_NOT_FOUND. Quantities above stock return 409 INSUFFICIENT_STOCK. Missing carts return 404 CART_NOT_FOUND.
+
+Collection routes accept `page` and `limit`. `page` defaults to 1; `limit` defaults to 5 and accepts
+values from 5 through 7. Responses include `pagination: { page, limit, total, totalPages }`; the
+final page may contain fewer items. Invalid pagination values return 400 VALIDATION_ERROR.

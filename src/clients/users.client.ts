@@ -1,37 +1,35 @@
-import type { APIRequestContext } from '@playwright/test';
-import type { RequestHeaders } from '../../shared/mock-auth';
+import { BaseClient, type ApiRequestOptions, type BaseClientConfig } from './base.client';
 import type { UserId, UserListQuery, UserPayload } from '../types/user';
 
 const usersPath = '/api/users';
 const userPath = (id: UserId) => `${usersPath}/${encodeURIComponent(id)}`;
 
-export class UsersClient {
-  constructor(
-    private readonly request: APIRequestContext,
-    private readonly getHeaders: () => RequestHeaders,
-  ) {}
-
-  listUsers(params: UserListQuery = {}) {
-    return this.request.get(usersPath, { params, headers: this.getHeaders() });
+export class UsersClient extends BaseClient {
+  constructor(config: BaseClientConfig) {
+    super(config);
   }
 
-  getUser(id: UserId) {
-    return this.request.get(userPath(id), { headers: this.getHeaders() });
+  listUsers(params: UserListQuery = {}, options: ApiRequestOptions = {}) {
+    return this.get(usersPath, { ...options, params });
   }
 
-  createUser(data: UserPayload) {
-    return this.request.post(usersPath, { data, headers: this.getHeaders() });
+  getUser(id: UserId, options: ApiRequestOptions = {}) {
+    return this.get(userPath(id), options);
   }
 
-  updateUser(id: UserId, data: UserPayload) {
-    return this.request.put(userPath(id), { data, headers: this.getHeaders() });
+  createUser(data: UserPayload, options: ApiRequestOptions = {}) {
+    return this.post(usersPath, data, options);
   }
 
-  patchUser(id: UserId, data: UserPayload) {
-    return this.request.patch(userPath(id), { data, headers: this.getHeaders() });
+  updateUser(id: UserId, data: UserPayload, options: ApiRequestOptions = {}) {
+    return this.put(userPath(id), data, options);
   }
 
-  deleteUser(id: UserId) {
-    return this.request.delete(userPath(id), { headers: this.getHeaders() });
+  patchUser(id: UserId, data: UserPayload, options: ApiRequestOptions = {}) {
+    return this.patch(userPath(id), data, options);
+  }
+
+  deleteUser(id: UserId, options: ApiRequestOptions = {}) {
+    return this.delete(userPath(id), options);
   }
 }

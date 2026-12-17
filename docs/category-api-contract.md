@@ -15,7 +15,7 @@ Unknown fields and invalid types are rejected. A category referenced by a produc
 
 | Method | Path | Success |
 |---|---|---|
-| GET | /api/categories | 200 with { data: Category[] } |
+| GET | /api/categories | 200 with { data: Category[], pagination } |
 | GET | /api/categories/:id | 200 with { data: Category } |
 | POST | /api/categories | 201 with created category |
 | PUT | /api/categories/:id | 200 with replaced name and optional description |
@@ -23,3 +23,7 @@ Unknown fields and invalid types are rejected. A category referenced by a produc
 | DELETE | /api/categories/:id | 204 with empty body |
 
 Errors use { error: { code, message, fields? } }. Validation failures return 400, missing categories return 404 CATEGORY_NOT_FOUND, duplicate names return 409 CATEGORY_NAME_EXISTS, and referenced categories return 409 CATEGORY_IN_USE.
+
+Collection routes accept `page` and `limit`. `page` defaults to 1; `limit` defaults to 5 and accepts
+values from 5 through 7. Responses include `pagination: { page, limit, total, totalPages }`. The
+final page may contain fewer items. Invalid pagination values return 400 VALIDATION_ERROR.

@@ -1,5 +1,8 @@
 import { defineConfig } from '@playwright/test';
 
+const apiPort = process.env.API_PORT ?? '3000';
+const localApiURL = `http://127.0.0.1:${apiPort}`;
+
 export default defineConfig({
   testDir: './tests',
   fullyParallel: true,
@@ -9,23 +12,21 @@ export default defineConfig({
   reporter: [
     ['list'],
     ['html', { outputFolder: 'playwright-report', open: 'never' }],
+    ['allure-playwright', { resultsDir: 'allure-results', reportMatchers: false }],
   ],
   use: {
-    baseURL: process.env.BASE_URL ?? 'http://127.0.0.1:3000',
-    extraHTTPHeaders: {
-      Accept: 'application/json',
-    },
+    baseURL: process.env.BASE_URL ?? localApiURL,
     trace: 'retain-on-failure',
     actionTimeout: 15_000,
   },
   projects: [
     {
-      name: 'api',
+      name: 'API Automation',
     },
   ],
   webServer: {
     command: 'node node_modules/tsx/dist/cli.mjs server/index.ts',
-    url: 'http://127.0.0.1:3000/health',
+    url: `${localApiURL}/health`,
     reuseExistingServer: !process.env.CI,
     timeout: 30_000,
   },

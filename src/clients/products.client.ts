@@ -1,35 +1,36 @@
-import type { APIRequestContext } from '@playwright/test';
-import type { RequestHeaders } from '../../shared/mock-auth';
+import { BaseClient, type ApiRequestOptions, type BaseClientConfig } from './base.client';
 
-export type ProductListQuery = { categoryId?: string };
+export type ProductListQuery = { categoryId?: string; page?: number; limit?: number };
 
 const productsPath = '/api/products';
 const productPath = (id: string) => `${productsPath}/${encodeURIComponent(id)}`;
 
-export class ProductsClient {
-  constructor(private readonly request: APIRequestContext, private readonly getHeaders: () => RequestHeaders) {}
-
-  listProducts(params: ProductListQuery = {}) {
-    return this.request.get(productsPath, { params, headers: this.getHeaders() });
+export class ProductsClient extends BaseClient {
+  constructor(config: BaseClientConfig) {
+    super(config);
   }
 
-  getProduct(id: string) {
-    return this.request.get(productPath(id), { headers: this.getHeaders() });
+  listProducts(params: ProductListQuery = {}, options: ApiRequestOptions = {}) {
+    return this.get(productsPath, { ...options, params });
   }
 
-  createProduct(data: unknown) {
-    return this.request.post(productsPath, { data, headers: this.getHeaders() });
+  getProduct(id: string, options: ApiRequestOptions = {}) {
+    return this.get(productPath(id), options);
   }
 
-  updateProduct(id: string, data: unknown) {
-    return this.request.put(productPath(id), { data, headers: this.getHeaders() });
+  createProduct(data: unknown, options: ApiRequestOptions = {}) {
+    return this.post(productsPath, data, options);
   }
 
-  patchProduct(id: string, data: unknown) {
-    return this.request.patch(productPath(id), { data, headers: this.getHeaders() });
+  updateProduct(id: string, data: unknown, options: ApiRequestOptions = {}) {
+    return this.put(productPath(id), data, options);
   }
 
-  deleteProduct(id: string) {
-    return this.request.delete(productPath(id), { headers: this.getHeaders() });
+  patchProduct(id: string, data: unknown, options: ApiRequestOptions = {}) {
+    return this.patch(productPath(id), data, options);
+  }
+
+  deleteProduct(id: string, options: ApiRequestOptions = {}) {
+    return this.delete(productPath(id), options);
   }
 }

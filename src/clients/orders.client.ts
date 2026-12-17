@@ -1,33 +1,34 @@
-import type { APIRequestContext } from '@playwright/test';
-import type { RequestHeaders } from '../../shared/mock-auth';
+import { BaseClient, type ApiRequestOptions, type BaseClientConfig } from './base.client';
 
 const ordersPath = '/api/orders';
 const orderPath = (id: string) => `${ordersPath}/${encodeURIComponent(id)}`;
 
-export class OrdersClient {
-  constructor(private readonly request: APIRequestContext, private readonly getHeaders: () => RequestHeaders) {}
-
-  listOrders() {
-    return this.request.get(ordersPath, { headers: this.getHeaders() });
+export class OrdersClient extends BaseClient {
+  constructor(config: BaseClientConfig) {
+    super(config);
   }
 
-  getOrder(id: string) {
-    return this.request.get(orderPath(id), { headers: this.getHeaders() });
+  listOrders(options: ApiRequestOptions = {}) {
+    return this.get(ordersPath, options);
   }
 
-  createOrder(data: unknown) {
-    return this.request.post(ordersPath, { data, headers: this.getHeaders() });
+  getOrder(id: string, options: ApiRequestOptions = {}) {
+    return this.get(orderPath(id), options);
   }
 
-  updateOrder(id: string, data: unknown) {
-    return this.request.put(orderPath(id), { data, headers: this.getHeaders() });
+  createOrder(data: unknown, options: ApiRequestOptions = {}) {
+    return this.post(ordersPath, data, options);
   }
 
-  patchOrder(id: string, data: unknown) {
-    return this.request.patch(orderPath(id), { data, headers: this.getHeaders() });
+  updateOrder(id: string, data: unknown, options: ApiRequestOptions = {}) {
+    return this.put(orderPath(id), data, options);
   }
 
-  deleteOrder(id: string) {
-    return this.request.delete(orderPath(id), { headers: this.getHeaders() });
+  patchOrder(id: string, data: unknown, options: ApiRequestOptions = {}) {
+    return this.patch(orderPath(id), data, options);
+  }
+
+  deleteOrder(id: string, options: ApiRequestOptions = {}) {
+    return this.delete(orderPath(id), options);
   }
 }

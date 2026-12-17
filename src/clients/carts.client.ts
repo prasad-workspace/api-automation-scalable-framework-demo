@@ -1,33 +1,34 @@
-import type { APIRequestContext } from '@playwright/test';
-import type { RequestHeaders } from '../../shared/mock-auth';
+import { BaseClient, type ApiRequestOptions, type BaseClientConfig } from './base.client';
 
 const cartsPath = '/api/carts';
 const cartPath = (id: string) => `${cartsPath}/${encodeURIComponent(id)}`;
 
-export class CartsClient {
-  constructor(private readonly request: APIRequestContext, private readonly getHeaders: () => RequestHeaders) {}
-
-  listCarts() {
-    return this.request.get(cartsPath, { headers: this.getHeaders() });
+export class CartsClient extends BaseClient {
+  constructor(config: BaseClientConfig) {
+    super(config);
   }
 
-  getCart(id: string) {
-    return this.request.get(cartPath(id), { headers: this.getHeaders() });
+  listCarts(options: ApiRequestOptions = {}) {
+    return this.get(cartsPath, options);
   }
 
-  createCart(data: unknown) {
-    return this.request.post(cartsPath, { data, headers: this.getHeaders() });
+  getCart(id: string, options: ApiRequestOptions = {}) {
+    return this.get(cartPath(id), options);
   }
 
-  updateCart(id: string, data: unknown) {
-    return this.request.put(cartPath(id), { data, headers: this.getHeaders() });
+  createCart(data: unknown, options: ApiRequestOptions = {}) {
+    return this.post(cartsPath, data, options);
   }
 
-  patchCart(id: string, data: unknown) {
-    return this.request.patch(cartPath(id), { data, headers: this.getHeaders() });
+  updateCart(id: string, data: unknown, options: ApiRequestOptions = {}) {
+    return this.put(cartPath(id), data, options);
   }
 
-  deleteCart(id: string) {
-    return this.request.delete(cartPath(id), { headers: this.getHeaders() });
+  patchCart(id: string, data: unknown, options: ApiRequestOptions = {}) {
+    return this.patch(cartPath(id), data, options);
+  }
+
+  deleteCart(id: string, options: ApiRequestOptions = {}) {
+    return this.delete(cartPath(id), options);
   }
 }

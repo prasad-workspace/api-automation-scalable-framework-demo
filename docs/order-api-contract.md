@@ -10,7 +10,7 @@ Orders are created from a non-empty cart. The API calculates the total and reser
 
 | Method | Path | Success |
 |---|---|---|
-| GET | /api/orders | 200 with { data: Order[] } |
+| GET | /api/orders | 200 with { data: Order[], pagination } |
 | GET | /api/orders/:id | 200 with { data: Order } |
 | POST | /api/orders | 201 with created order. Body: { cartId } |
 | PUT | /api/orders/:id | 200 after setting status. Body requires status |
@@ -18,3 +18,7 @@ Orders are created from a non-empty cart. The API calculates the total and reser
 | DELETE | /api/orders/:id | 204 for a pending order |
 
 An empty or missing cart returns 400 EMPTY_CART. Insufficient stock returns 409 INSUFFICIENT_STOCK. Invalid transitions return 409 INVALID_ORDER_TRANSITION. Only pending orders can be deleted, otherwise 409 ORDER_NOT_CANCELLABLE. Missing carts and orders return 404.
+
+Collection routes accept `page` and `limit`. `page` defaults to 1; `limit` defaults to 5 and accepts
+values from 5 through 7. Responses include `pagination: { page, limit, total, totalPages }`; the
+final page may contain fewer items. Invalid pagination values return 400 VALIDATION_ERROR.

@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import { ApiError } from '../../errors/api-error';
+import { paginate, readPagination } from '../../utils/pagination';
 import { ProductsStore } from './products.store';
 
 export function createProductsRouter(store: ProductsStore) {
@@ -7,7 +8,7 @@ export function createProductsRouter(store: ProductsStore) {
   router.get('/', (req, res) => {
     const categoryId = req.query.categoryId;
     if (categoryId !== undefined && typeof categoryId !== 'string') throw new ApiError(400, 'VALIDATION_ERROR', 'Category filter is invalid.', { categoryId: 'must be a string' });
-    res.json({ data: store.list(categoryId as string | undefined) });
+    res.json(paginate(store.list(categoryId as string | undefined), readPagination(req.query)));
   });
   router.get('/:id', (req, res) => res.json({ data: store.get(req.params.id) }));
   router.post('/', (req, res) => res.status(201).json({ data: store.create(req.body) }));

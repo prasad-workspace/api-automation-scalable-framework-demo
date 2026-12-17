@@ -7,9 +7,13 @@
     "typecheck": "tsc --noEmit",
     "start:api": "tsx server/index.ts",
     "dev:api": "tsx watch server/index.ts",
+    "pretest": "rimraf allure-results",
     "test": "playwright test",
+    "pretest:users": "rimraf allure-results",
     "test:users": "playwright test tests/users",
-    "report": "playwright show-report"
+    "report": "playwright show-report",
+    "report:allure": "allure generate allure-results --clean --output allure-report",
+    "open:allure": "allure open allure-report"
   },
   "keywords": [],
   "author": "",
@@ -18,7 +22,10 @@
     "@playwright/test": "^1.66.0",
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.12",
+    "allure-commandline": "^2.46.2",
+    "allure-playwright": "^3.16.0",
     "exceljs": "^4.4.0",
+    "rimraf": "^6.1.5",
     "tsx": "^4.23.16",
     "typescript": "5.9"
   },

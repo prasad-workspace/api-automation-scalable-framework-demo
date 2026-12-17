@@ -6,8 +6,9 @@ type ApiFixtures = {
 };
 
 export const test = base.extend<ApiFixtures>({
-  client: async ({ request }, use) => {
-    await use(new ClientManager(request));
+  client: async ({ request }, use, testInfo) => {
+    const baseURL = String(testInfo.project.use.baseURL ?? process.env.BASE_URL ?? 'http://127.0.0.1:3000');
+    await use(new ClientManager(request, testInfo, baseURL));
   },
 });
 
